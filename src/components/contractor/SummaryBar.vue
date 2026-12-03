@@ -15,30 +15,30 @@ const pct = (part: number) => (s.value.contract === 0 ? 0 : (part / s.value.cont
       <div>
         <dt>Contract</dt>
         <dd>{{ formatMoney(s.contract) }}</dd>
-        <p v-if="s.changes !== 0" class="note">
+        <dd v-if="s.changes !== 0" class="note">
           {{ formatMoney(s.original) }} signed + {{ formatMoney(s.changes) }} in changes
-        </p>
-        <p v-else class="note">As signed</p>
+        </dd>
+        <dd v-else class="note">As signed</dd>
       </div>
       <div>
         <dt>Billed</dt>
         <dd>{{ formatMoney(s.billed) }}</dd>
-        <p class="note">{{ formatMoney(s.leftToBill) }} left to bill</p>
+        <dd class="note">{{ formatMoney(s.leftToBill) }} left to bill</dd>
       </div>
       <div>
         <dt>Paid</dt>
         <dd>{{ formatMoney(s.paid) }}</dd>
-        <p class="note">Before GST</p>
+        <dd class="note">Before GST</dd>
       </div>
       <div>
         <dt>Outstanding</dt>
         <dd :class="{ due: s.outstanding > 0 }">{{ formatMoney(s.outstanding) }}</dd>
-        <p class="note">Including GST</p>
+        <dd class="note">Including GST</dd>
       </div>
       <div>
         <dt>Work approved</dt>
         <dd>{{ formatPercent(s.workApproved) }}</dd>
-        <p class="note">Of the signed estimate</p>
+        <dd class="note">Of the signed estimate</dd>
       </div>
     </dl>
     <div
@@ -88,6 +88,8 @@ dd.due {
 .note {
   color: var(--muted);
   font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .bar {

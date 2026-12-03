@@ -198,9 +198,11 @@ async function submit() {
         </dl>
       </div>
 
-      <ul v-if="tried && errors.length" class="errors" role="alert">
-        <li v-for="e in errors" :key="e">{{ e }}</li>
-      </ul>
+      <div role="alert">
+        <ul v-if="tried && errors.length" class="errors">
+          <li v-for="e in errors" :key="e">{{ e }}</li>
+        </ul>
+      </div>
     </form>
     <template #footer>
       <button type="button" class="btn" @click="emit('close')">Cancel</button>

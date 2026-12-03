@@ -87,7 +87,7 @@ function markDone(task: Task) {
                 v-else-if="task.status === 'in_progress' || task.status === 'not_started'"
                 type="button"
                 class="btn btn-small"
-                :aria-label="`Mark ${task.name} done, as the crew`"
+                :aria-label="`Crew: mark done, ${task.name}`"
                 @click="markDone(task)"
               >
                 Crew: mark done
