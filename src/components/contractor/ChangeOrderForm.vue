@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 import AppDialog from '@/components/ui/AppDialog.vue';
 import { contractTotal, draftErrors, type ChangeDraft } from '@/domain/billing';
 import { formatMoney, parseMoney } from '@/domain/money';
@@ -77,9 +77,13 @@ function removeLine(i: number) {
   form.lines.splice(i, 1);
 }
 
-function submit() {
+async function submit() {
   tried.value = true;
-  if (errors.value.length > 0) return;
+  if (errors.value.length > 0) {
+    await nextTick();
+    document.querySelector<HTMLElement>('#change-form [aria-invalid="true"]')?.focus();
+    return;
+  }
   if (store.sendChange(draft.value)) emit('close');
 }
 </script>
