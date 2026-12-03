@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4671;
+// Its own port, so the tests never land on a running dev server.
+const PORT = 4672;
 
 export default defineConfig({
   testDir: './e2e',
@@ -22,8 +23,8 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    // Serves the production build; run `npm run build` first.
-    command: `npm run preview`,
+    // Serves the production build: `npm run build` first.
+    command: `npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

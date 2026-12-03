@@ -59,7 +59,7 @@ const requests = computed(() =>
           <button
             type="button"
             class="btn btn-small"
-            :aria-label="`Send a payment reminder for ${r.number}`"
+            :aria-label="`Send reminder for ${r.number}`"
             @click="store.remind(r.id)"
           >
             Send reminder
