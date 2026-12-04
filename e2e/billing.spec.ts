@@ -5,7 +5,10 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     if (!sessionStorage.getItem('started')) {
       localStorage.clear();
-      localStorage.setItem('bolster-billing-guide-hidden', '1');
+      localStorage.setItem(
+        'bolster-billing-tour-v1',
+        JSON.stringify({ welcomed: true, active: false }),
+      );
       sessionStorage.setItem('started', '1');
     }
   });
@@ -15,16 +18,18 @@ const notice = (page: Page) => page.getByRole('status').filter({ hasText: /\S/ }
 
 test('approving the last task in a phase sends the payment request by itself', async ({ page }) => {
   await page.goto('/#/');
-  await expect(page.getByText('1 task waiting for your approval')).toBeVisible();
+  await expect(page.getByText('1 finished job waiting for your approval')).toBeVisible();
 
   await page.getByRole('button', { name: 'Approve Quartz countertops, 68 sq ft' }).click();
   await expect(notice(page)).toContainText('Quartz countertops, 68 sq ft approved');
 
-  await page.getByRole('button', { name: 'Crew: mark done, Sink and faucet install' }).click();
+  await page
+    .getByRole('button', { name: 'Mark done (as the crew): Sink and faucet install' })
+    .click();
   await page.getByRole('button', { name: 'Approve Sink and faucet install' }).click();
   await expect(notice(page)).toContainText('INV-1004 for $17,180.63 went to Dana Reid');
 
-  const requests = page.getByRole('region', { name: 'Payment requests' });
+  const requests = page.getByRole('region', { name: 'Bills sent to Dana Reid' });
   await expect(requests.getByText('INV-1004')).toBeVisible();
   await expect(requests.getByText('Cabinets and counters installed')).toBeVisible();
 });
@@ -65,15 +70,17 @@ test('the homeowner signs a change, pays, and the contractor sees it reconciled'
 
   // The contractor side shows the payout, the fee and the sync.
   await page.getByRole('link', { name: 'Contractor' }).click();
-  const requests = page.getByRole('region', { name: 'Payment requests' });
+  const requests = page.getByRole('region', { name: 'Bills sent to Dana Reid' });
   await expect(
-    requests.getByText('You receive $9,860.10 after the $303.90 fee', { exact: false }),
+    requests.getByText('You keep $9,860.10 after the $303.90 payment fee', { exact: false }),
   ).toBeVisible();
-  await expect(requests.getByText('Synced to QuickBooks').first()).toBeVisible();
+  await expect(requests.getByText('Added to your QuickBooks').first()).toBeVisible();
 
   // The signed change rides on the next request.
   await page.getByRole('button', { name: 'Approve Quartz countertops, 68 sq ft' }).click();
-  await page.getByRole('button', { name: 'Crew: mark done, Sink and faucet install' }).click();
+  await page
+    .getByRole('button', { name: 'Mark done (as the crew): Sink and faucet install' })
+    .click();
   await page.getByRole('button', { name: 'Approve Sink and faucet install' }).click();
   await expect(notice(page)).toContainText('INV-1004 for $19,291.13');
 });
@@ -90,7 +97,7 @@ test('a declined change needs a reason and leaves the contract alone', async ({ 
   await change.getByRole('button', { name: 'Decline change order' }).click();
   await expect(change).toBeHidden();
 
-  const changes = page.getByRole('region', { name: 'Changes to your project' });
+  const changes = page.getByRole('region', { name: 'Extras and changes' });
   await expect(changes.getByText('Declined')).toBeVisible();
   await expect(
     page.getByRole('region', { name: 'Your payment schedule' }).getByText('$47,080.00'),
@@ -134,7 +141,7 @@ test('progress survives a reload and Reset demo starts again', async ({ page }) 
   await page.goto('/#/');
   await page.getByRole('button', { name: 'Approve Quartz countertops, 68 sq ft' }).click();
   await page.reload();
-  await expect(page.getByText('task waiting for your approval')).toBeHidden();
+  await expect(page.getByText('waiting for your approval')).toBeHidden();
   await page.getByRole('button', { name: 'Reset demo' }).click();
-  await expect(page.getByText('1 task waiting for your approval')).toBeVisible();
+  await expect(page.getByText('1 finished job waiting for your approval')).toBeVisible();
 });
