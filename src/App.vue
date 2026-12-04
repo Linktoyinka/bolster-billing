@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router';
+import { router } from '@/router';
 import TourBar from '@/components/tour/TourBar.vue';
 import WelcomeDialog from '@/components/tour/WelcomeDialog.vue';
 import NoticeBar from '@/components/ui/NoticeBar.vue';
@@ -8,6 +9,11 @@ import { useTourStore } from '@/stores/tour';
 
 const store = useJobStore();
 const tour = useTourStore();
+
+// A message from one person's side means nothing on the other's.
+router.afterEach((to, from) => {
+  if (to.name !== from.name) store.dismiss();
+});
 </script>
 
 <template>
