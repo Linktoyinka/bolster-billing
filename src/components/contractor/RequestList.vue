@@ -6,8 +6,10 @@ import { dateTime, shortDate } from '@/domain/dates';
 import { formatMoney } from '@/domain/money';
 import { paidLine, requestBadge } from '@/domain/present';
 import { useJobStore } from '@/stores/job';
+import { useTourStore } from '@/stores/tour';
 
 const store = useJobStore();
+const tour = useTourStore();
 const now = useNow();
 // Unpaid first, newest first; paid ones collapse to a single line.
 const requests = computed(() =>
@@ -18,11 +20,17 @@ const requests = computed(() =>
 <template>
   <section class="card" aria-labelledby="requests-title">
     <div class="card-head">
-      <h2 id="requests-title">Payment requests</h2>
-      <span class="muted small">Sent to {{ store.job.client.name }} automatically</span>
+      <h2 id="requests-title">Bills sent to {{ store.job.client.name }}</h2>
+      <span class="muted small">Sent by themselves when a stage is approved</span>
     </div>
     <ul class="list">
-      <li v-for="r in requests" :key="r.id" class="request" :class="{ paid: r.paidAt }">
+      <li
+        v-for="r in requests"
+        :key="r.id"
+        class="request"
+        :class="{ paid: r.paidAt, 'tour-target': tour.target === `request-${r.id}` }"
+        :data-tour="`request-${r.id}`"
+      >
         <div class="top">
           <span class="number">{{ r.number }}</span>
           <StatusBadge v-bind="requestBadge(r, now)" />
@@ -37,7 +45,7 @@ const requests = computed(() =>
             <span>{{ formatMoney(line.amount) }}</span>
           </li>
           <li class="muted">
-            <span>GST 5%</span>
+            <span>Tax (GST 5%)</span>
             <span>{{ formatMoney(r.gst) }}</span>
           </li>
         </ul>
@@ -51,9 +59,9 @@ const requests = computed(() =>
           >
         </p>
         <p v-if="r.paidAt" class="payout small">
-          {{ paidLine(r) }}. You receive {{ formatMoney(r.total - (r.fee ?? 0)) }} after the
-          {{ formatMoney(r.fee ?? 0) }} fee ·
-          <span class="synced">Synced to QuickBooks</span>
+          {{ paidLine(r) }}. You keep {{ formatMoney(r.total - (r.fee ?? 0)) }} after the
+          {{ formatMoney(r.fee ?? 0) }} payment fee ·
+          <span class="synced">Added to your QuickBooks</span>
         </p>
         <div v-else class="actions">
           <button

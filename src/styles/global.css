@@ -213,12 +213,59 @@ button {
   font-size: 13px;
 }
 
+/* People */
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.avatar.sam {
+  background: var(--yellow);
+  color: var(--black);
+}
+
+.avatar.dana {
+  background: #cfe0fb;
+  color: #123a75;
+}
+
+/* The one thing the guided tour wants you to do next */
+.tour-target {
+  position: relative;
+  z-index: 1;
+  outline: 3px solid var(--black);
+  outline-offset: 3px;
+  animation: tour-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes tour-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(251 255 0 / 0.95);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgb(251 255 0 / 0.55);
+  }
+}
+
 @media (pointer: coarse) {
   .btn {
     min-height: 44px;
   }
 
   .btn-small {
+    min-height: 40px;
+  }
+
+  .btn-link {
+    display: inline-flex;
+    align-items: center;
     min-height: 40px;
   }
 }

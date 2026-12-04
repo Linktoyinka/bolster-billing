@@ -2,7 +2,13 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.clear());
+  await page.addInitScript(() => {
+    localStorage.clear();
+    localStorage.setItem(
+      'bolster-billing-tour-v1',
+      JSON.stringify({ welcomed: true, active: false }),
+    );
+  });
 });
 
 async function expectNoViolations(page: Page) {
@@ -21,7 +27,7 @@ async function expectNoSidewaysScroll(page: Page) {
 
 test('contractor view', async ({ page }) => {
   await page.goto('/#/');
-  await expect(page.getByRole('heading', { name: 'Kitchen remodel' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Kitchen remodel for Dana Reid' })).toBeVisible();
   await expectNoViolations(page);
   await expectNoSidewaysScroll(page);
 });

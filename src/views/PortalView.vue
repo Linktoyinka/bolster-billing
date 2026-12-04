@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import ChangeDialog from '@/components/portal/ChangeDialog.vue';
 import RequestDialog from '@/components/portal/RequestDialog.vue';
 import ActivityFeed from '@/components/shared/ActivityFeed.vue';
-import GuideCard from '@/components/shared/GuideCard.vue';
 import TermSchedule from '@/components/shared/TermSchedule.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import { useNow } from '@/composables/useNow';
@@ -12,8 +11,10 @@ import { longDate, shortDate } from '@/domain/dates';
 import { formatMoney, formatPercent } from '@/domain/money';
 import { changeBadge, paidLine, plural, requestBadge } from '@/domain/present';
 import { useJobStore } from '@/stores/job';
+import { useTourStore } from '@/stores/tour';
 
 const store = useJobStore();
+const tour = useTourStore();
 const now = useNow();
 const openRequest = ref<string | null>(null);
 const openChange = ref<string | null>(null);
@@ -44,21 +45,26 @@ const phases = computed(() =>
 <template>
   <div class="page">
     <header class="job-head">
-      <p class="eyebrow">{{ store.job.contractor.company }} · {{ store.job.name }}</p>
-      <h1>Hi {{ firstName }}</h1>
-      <p class="muted">
-        {{ store.job.address }} · planned finish {{ longDate(plannedFinish(store.job)) }}
-      </p>
+      <span class="avatar dana" aria-hidden="true">D</span>
+      <div>
+        <p class="eyebrow">
+          You are <strong>{{ store.job.client.name }}</strong>, the homeowner. This is what
+          {{ store.job.contractor.company }} shares with you.
+        </p>
+        <h1>Hi {{ firstName }}</h1>
+        <p class="muted">
+          Your {{ store.job.name.toLowerCase() }} · {{ store.job.address }} · planned finish
+          {{ longDate(plannedFinish(store.job)) }}
+        </p>
+      </div>
     </header>
-
-    <GuideCard audience="client" />
 
     <div class="grid">
       <div class="col">
         <section class="card due" aria-labelledby="due-title">
           <div class="card-head">
             <h2 id="due-title">{{ unpaid.length ? 'Amount due' : 'You are all paid up' }}</h2>
-            <span class="muted small">{{ formatMoney(paidTotal) }} paid so far, with GST</span>
+            <span class="muted small">{{ formatMoney(paidTotal) }} paid so far, with tax</span>
           </div>
           <div v-if="unpaid.length" class="due-body">
             <p class="big">{{ formatMoney(dueTotal) }}</p>
@@ -77,6 +83,8 @@ const phases = computed(() =>
                     type="button"
                     class="btn btn-accent"
                     :aria-label="`Review and pay ${r.number}, ${formatMoney(r.total)}`"
+                    :data-tour="`pay-${r.id}`"
+                    :class="{ 'tour-target': tour.target === `pay-${r.id}` }"
                     @click="openRequest = r.id"
                   >
                     Review and pay
@@ -93,7 +101,10 @@ const phases = computed(() =>
 
         <section class="card" aria-labelledby="changes-title">
           <div class="card-head">
-            <h2 id="changes-title">Changes to your project</h2>
+            <div>
+              <h2 id="changes-title">Extras and changes</h2>
+              <p class="muted small">Nothing extra is charged until you sign it</p>
+            </div>
             <span v-if="toSign.length" class="pill">{{ toSign.length }} to review</span>
           </div>
           <ul class="list">
@@ -101,7 +112,7 @@ const phases = computed(() =>
               <div>
                 <p class="label">#{{ co.number }} {{ co.title }}</p>
                 <p class="muted small">
-                  {{ formatMoney(changeOrderTotal(co)) }} + GST
+                  {{ formatMoney(changeOrderTotal(co)) }} + tax
                   <template v-if="co.days > 0">
                     · {{ plural(co.days, 'working day') }} added</template
                   >
@@ -112,6 +123,8 @@ const phases = computed(() =>
                 type="button"
                 class="btn btn-primary"
                 :aria-label="`Review change order ${co.number}, ${co.title}`"
+                :data-tour="`review-${co.id}`"
+                :class="{ 'tour-target': tour.target === `review-${co.id}` }"
                 @click="openChange = co.id"
               >
                 Review
@@ -120,7 +133,7 @@ const phases = computed(() =>
             <li v-for="co in decided" :key="co.id" class="item">
               <div>
                 <p class="label">#{{ co.number }} {{ co.title }}</p>
-                <p class="muted small">{{ formatMoney(changeOrderTotal(co)) }} + GST</p>
+                <p class="muted small">{{ formatMoney(changeOrderTotal(co)) }} + tax</p>
               </div>
               <div class="end">
                 <StatusBadge v-bind="changeBadge(co.status)" />
@@ -196,6 +209,18 @@ const phases = computed(() =>
 .page {
   display: grid;
   gap: 16px;
+}
+
+.job-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.job-head .avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
 }
 
 .eyebrow {

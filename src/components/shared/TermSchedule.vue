@@ -45,8 +45,10 @@ const rows = computed(() => [
 <template>
   <section class="card" aria-labelledby="schedule-title">
     <div class="card-head">
-      <h2 id="schedule-title">{{ title ?? 'Payment schedule' }}</h2>
-      <span class="muted small">Before GST</span>
+      <div>
+        <h2 id="schedule-title">{{ title ?? 'Payment schedule' }}</h2>
+        <p class="muted small">How the job total is split into payments, before tax</p>
+      </div>
     </div>
     <ul class="rows">
       <li v-for="row in rows" :key="row.id" class="row">

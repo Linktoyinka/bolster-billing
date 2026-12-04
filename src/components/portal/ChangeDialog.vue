@@ -113,7 +113,7 @@ function switchMode(next: 'sign' | 'decline') {
       <dl class="impact">
         <div>
           <dt>This change</dt>
-          <dd>{{ formatMoney(total) }} <span class="muted small">+ GST</span></dd>
+          <dd>{{ formatMoney(total) }} <span class="muted small">+ tax</span></dd>
         </div>
         <div>
           <dt>Your contract</dt>
@@ -172,7 +172,7 @@ function switchMode(next: 'sign' | 'decline') {
             aria-describedby="agree-error"
           />
           <span
-            >I agree to change my contract by {{ formatMoney(total) }} plus GST<template
+            >I agree to change my contract by {{ formatMoney(total) }} plus tax<template
               v-if="co.days > 0"
             >
               and to move the finish date</template
