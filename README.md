@@ -8,12 +8,18 @@ Built with Vue 3, TypeScript, Pinia and Vite. Sample data only: payments, QuickB
 
 ## Try it
 
-1. **Contractor view.** Approve _Quartz countertops_, then mark the sink done (as the crew) and approve it. That finishes _Cabinets and counters_, so the 35% payment request goes to the homeowner on its own.
-2. **Homeowner portal.** Review the waterfall change order, see what it does to the contract and the finish date, and sign it with your name. Or decline it with a reason.
-3. Open the payment request, expand the work it covers (crew notes and photo counts), and pay by bank transfer or card. The request turns into a receipt.
-4. Back in the contractor view: the payout after the processing fee, the QuickBooks sync, and the signed change on the next request.
+Open the link. A welcome screen explains the idea in three steps and offers a two-minute guided tour. You play both sides of one kitchen remodel: **Sam**, the contractor, and **Dana**, the homeowner.
 
-**Reset demo** in the header puts the sample job back.
+The guide bar at the top tells you the one thing to do next and highlights it on the page:
+
+1. As Sam, approve the finished countertops.
+2. Mark the sink done, as the crew would on site.
+3. Approve the sink. That finishes the stage, so the bill goes to Dana by itself.
+4. Switch to Dana. Review the extra she asked for, with its new price and finish date, and sign it.
+5. Pay the bill, after checking exactly which finished work it covers.
+6. Back as Sam: the payment, what he keeps after fees, and his accounts updated.
+
+The current step is worked out from the job itself (`src/stores/tour.ts`), so the guide stays right after a reload, out-of-order clicks or **Reset demo**. **Take the tour** in the header starts it again.
 
 ## How the billing works
 
@@ -31,6 +37,7 @@ The sample job is built by replaying those same actions (`src/domain/seed.ts`), 
 
 ```
 src/
+  components/tour/  welcome screen and guide bar
   domain/       billing rules, money, dates, sample job (pure TypeScript, unit tested)
   stores/       Pinia store: applies actions, saves to localStorage, reports refused actions
   components/
@@ -46,8 +53,10 @@ e2e/            Playwright flows and axe checks, desktop and mobile
 
 - **Unit tests** (Vitest): money and rounding, term reconciliation, approval-triggered requests, change orders, fees, the store.
 - **End-to-end** (Playwright) on a desktop and a Pixel 7 viewport, against the production build: approve and bill, sign and pay, decline with a reason, change order validation, the reminder limit, reload and reset.
+- **Guided tour** (Playwright): a first-time visitor is walked through all six steps; the tour resumes after a reload and can be skipped and restarted.
 - **Accessibility:** axe (WCAG 2.2 AA) on both views and every dialog, error states included, and no sideways scroll at phone width. Native `<dialog>` hands focus back to the button that opened it; errors are announced and focus moves to the first field to fix.
 - **PageSpeed** (median of 3 runs, live site): 100 for performance, accessibility and best practices on mobile and desktop.
+- **Responsive:** the whole tour is run at 320, 360, 390 and 430 px phones, 768 and 1024 px tablets and a 1280 px laptop. At every size: no sideways scroll, every dialog fits with its buttons reachable, tap targets big enough for a finger, and each highlighted step lands on screen below the pinned guide bar.
 - **CI** on every push: format, lint, typecheck, unit tests and build, then the end-to-end suite.
 
 ## Run it
