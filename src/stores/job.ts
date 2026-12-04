@@ -80,9 +80,10 @@ export const useJobStore = defineStore('job', () => {
     view: (requestId: string) => {
       job.value = viewRequest(job.value, requestId, now());
     },
-    reset() {
+    reset(quiet = false) {
       job.value = seedJob();
-      say('success', 'The sample job is back to where it started.');
+      if (quiet) notice.value = null;
+      else say('success', 'The sample job is back to where it started.');
     },
   };
 });

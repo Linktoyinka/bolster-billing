@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router';
+import TourBar from '@/components/tour/TourBar.vue';
+import WelcomeDialog from '@/components/tour/WelcomeDialog.vue';
 import NoticeBar from '@/components/ui/NoticeBar.vue';
 import { useJobStore } from '@/stores/job';
+import { useTourStore } from '@/stores/tour';
 
 const store = useJobStore();
+const tour = useTourStore();
 </script>
 
 <template>
@@ -19,13 +23,26 @@ const store = useJobStore();
         <span class="name">Progress billing</span>
         <span class="tag">Concept · not affiliated with Bolster</span>
       </div>
-      <nav class="switch" aria-label="Choose a view">
-        <RouterLink to="/" class="tab" exact-active-class="on">Contractor</RouterLink>
-        <RouterLink to="/portal" class="tab" exact-active-class="on">Homeowner portal</RouterLink>
+      <nav class="switch" aria-label="View the app as">
+        <span class="switch-label" aria-hidden="true">View as</span>
+        <RouterLink to="/" class="tab" exact-active-class="on">
+          <span class="avatar sam small-avatar" aria-hidden="true">S</span>
+          Sam, contractor
+        </RouterLink>
+        <RouterLink to="/portal" class="tab" exact-active-class="on">
+          <span class="avatar dana small-avatar" aria-hidden="true">D</span>
+          Dana, homeowner
+        </RouterLink>
       </nav>
-      <button type="button" class="reset" @click="store.reset()">Reset demo</button>
+      <div class="tools">
+        <button v-if="!tour.active" type="button" class="reset strong" @click="tour.start()">
+          Take the tour
+        </button>
+        <button type="button" class="reset" @click="store.reset()">Reset demo</button>
+      </div>
     </div>
   </header>
+  <TourBar />
   <main id="main" class="main" tabindex="-1">
     <RouterView />
   </main>
@@ -33,6 +50,7 @@ const store = useJobStore();
     Sample data only. Payments, QuickBooks and email are simulated in your browser.
   </footer>
   <NoticeBar />
+  <WelcomeDialog />
 </template>
 
 <style scoped>
@@ -100,6 +118,7 @@ const store = useJobStore();
 
 .switch {
   display: flex;
+  align-items: center;
   gap: 4px;
   margin-left: auto;
   padding: 3px;
@@ -107,9 +126,33 @@ const store = useJobStore();
   background: #222;
 }
 
+.switch-label {
+  padding: 0 6px 0 8px;
+  color: #a8a8a8;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.small-avatar {
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+}
+
+.reset.strong {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
 .tab {
   display: inline-flex;
   align-items: center;
+  gap: 7px;
   min-height: 34px;
   padding: 0 12px;
   border-radius: 7px;
@@ -165,6 +208,12 @@ const store = useJobStore();
   padding: 0 20px 90px;
 }
 
+@media (max-width: 1120px) {
+  .tag {
+    display: none;
+  }
+}
+
 @media (max-width: 760px) {
   .bar {
     flex-wrap: wrap;
@@ -182,12 +231,21 @@ const store = useJobStore();
     margin-left: 0;
   }
 
+  .switch-label {
+    display: none;
+  }
+
+  /* On phones the header scrolls away; only the guide stays pinned. */
+  .top {
+    position: static;
+  }
+
   .tab {
     flex: 1;
     justify-content: center;
   }
 
-  .reset {
+  .tools {
     margin-left: auto;
   }
 
@@ -197,6 +255,20 @@ const store = useJobStore();
 
   .foot {
     padding: 0 12px 90px;
+  }
+}
+
+@media (max-width: 400px) {
+  .tab {
+    gap: 5px;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+
+  .small-avatar {
+    width: 18px;
+    height: 18px;
+    font-size: 10.5px;
   }
 }
 
