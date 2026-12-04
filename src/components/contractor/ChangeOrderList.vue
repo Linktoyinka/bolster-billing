@@ -17,7 +17,10 @@ const billedNumber = (id?: string) => store.job.requests.find((r) => r.id === id
 <template>
   <section class="card" aria-labelledby="changes-title">
     <div class="card-head">
-      <h2 id="changes-title">Change orders</h2>
+      <div>
+        <h2 id="changes-title">Extras and changes</h2>
+        <p class="muted small">Price changes the homeowner signs before the work is done</p>
+      </div>
       <button type="button" class="btn btn-small btn-primary" @click="creating = true">
         New change order
       </button>

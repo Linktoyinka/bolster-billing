@@ -117,7 +117,7 @@ function pay() {
           <dd>{{ formatMoney(request.subtotal) }}</dd>
         </div>
         <div>
-          <dt>GST {{ formatPercent(store.job.gstRate) }}</dt>
+          <dt>Tax (GST {{ formatPercent(store.job.gstRate) }})</dt>
           <dd>{{ formatMoney(request.gst) }}</dd>
         </div>
         <div class="grand">

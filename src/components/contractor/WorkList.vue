@@ -7,8 +7,10 @@ import { formatMoney, formatPercent } from '@/domain/money';
 import { plural, taskBadge } from '@/domain/present';
 import type { Task } from '@/domain/types';
 import { useJobStore } from '@/stores/job';
+import { useTourStore } from '@/stores/tour';
 
 const store = useJobStore();
+const tour = useTourStore();
 
 const phases = computed(() =>
   store.job.phases.map((phase) => {
@@ -38,9 +40,10 @@ function markDone(task: Task) {
 <template>
   <section class="card" aria-labelledby="work-title">
     <div class="card-head">
-      <h2 id="work-title">Work</h2>
+      <h2 id="work-title">The work, stage by stage</h2>
       <p class="muted small">
-        Approving the last task in a phase sends that phase's payment request.
+        The crew marks jobs done. You approve them. When a whole stage is approved, the homeowner is
+        billed for it automatically.
       </p>
     </div>
     <ol class="phases">
@@ -53,7 +56,9 @@ function markDone(task: Task) {
           <span v-if="p.term" class="bills small">
             <template v-if="p.request"> Billed on {{ p.request.number }} </template>
             <template v-else>
-              Bills {{ formatPercent(p.term.percent) }} · {{ formatMoney(p.termAmount) }}
+              When finished, bills {{ formatMoney(p.termAmount) }} ({{
+                formatPercent(p.term.percent)
+              }})
             </template>
           </span>
         </div>
@@ -79,6 +84,8 @@ function markDone(task: Task) {
                 type="button"
                 class="btn btn-accent btn-small"
                 :aria-label="`Approve ${task.name}`"
+                :data-tour="`approve-${task.id}`"
+                :class="{ 'tour-target': tour.target === `approve-${task.id}` }"
                 @click="store.approve(task.id)"
               >
                 Approve
@@ -87,10 +94,12 @@ function markDone(task: Task) {
                 v-else-if="task.status === 'in_progress' || task.status === 'not_started'"
                 type="button"
                 class="btn btn-small"
-                :aria-label="`Crew: mark done, ${task.name}`"
+                :aria-label="`Mark done (as the crew): ${task.name}`"
+                :data-tour="`done-${task.id}`"
+                :class="{ 'tour-target': tour.target === `done-${task.id}` }"
                 @click="markDone(task)"
               >
-                Crew: mark done
+                Mark done (as the crew)
               </button>
             </div>
           </li>

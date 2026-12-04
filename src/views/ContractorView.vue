@@ -5,7 +5,6 @@ import RequestList from '@/components/contractor/RequestList.vue';
 import SummaryBar from '@/components/contractor/SummaryBar.vue';
 import WorkList from '@/components/contractor/WorkList.vue';
 import ActivityFeed from '@/components/shared/ActivityFeed.vue';
-import GuideCard from '@/components/shared/GuideCard.vue';
 import TermSchedule from '@/components/shared/TermSchedule.vue';
 import { plannedFinish } from '@/domain/billing';
 import { longDate } from '@/domain/dates';
@@ -18,20 +17,25 @@ const waiting = computed(() => store.job.tasks.filter((t) => t.status === 'done'
 <template>
   <div class="page">
     <header class="job-head">
-      <div>
-        <p class="eyebrow">{{ store.job.contractor.company }}</p>
-        <h1>{{ store.job.name }}</h1>
-        <p class="muted">
-          {{ store.job.client.name }} · {{ store.job.address }} · finish
-          {{ longDate(plannedFinish(store.job)) }}
-        </p>
+      <div class="who">
+        <span class="avatar sam" aria-hidden="true">S</span>
+        <div>
+          <p class="eyebrow">
+            You are <strong>{{ store.job.contractor.person }}</strong>, the contractor at
+            {{ store.job.contractor.company }}
+          </p>
+          <h1>{{ store.job.name }} for {{ store.job.client.name }}</h1>
+          <p class="muted">
+            {{ store.job.address }} · planned finish {{ longDate(plannedFinish(store.job)) }}
+          </p>
+        </div>
       </div>
       <p v-if="waiting" class="waiting">
-        <strong>{{ waiting }}</strong> task{{ waiting === 1 ? '' : 's' }} waiting for your approval
+        <strong>{{ waiting }}</strong> finished job{{ waiting === 1 ? '' : 's' }} waiting for your
+        approval
       </p>
     </header>
 
-    <GuideCard audience="contractor" />
     <SummaryBar />
 
     <div class="grid">
@@ -60,6 +64,18 @@ const waiting = computed(() => store.job.tasks.filter((t) => t.status === 'done'
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
+}
+
+.who {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.who .avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
 }
 
 .eyebrow {

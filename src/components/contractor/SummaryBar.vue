@@ -13,7 +13,7 @@ const pct = (part: number) => (s.value.contract === 0 ? 0 : (part / s.value.cont
     <h2 id="summary-title" class="visually-hidden">Contract summary</h2>
     <dl class="figures">
       <div>
-        <dt>Contract</dt>
+        <dt>Job total</dt>
         <dd>{{ formatMoney(s.contract) }}</dd>
         <dd v-if="s.changes !== 0" class="note">
           {{ formatMoney(s.original) }} signed + {{ formatMoney(s.changes) }} in changes
@@ -21,24 +21,24 @@ const pct = (part: number) => (s.value.contract === 0 ? 0 : (part / s.value.cont
         <dd v-else class="note">As signed</dd>
       </div>
       <div>
-        <dt>Billed</dt>
+        <dt>Billed so far</dt>
         <dd>{{ formatMoney(s.billed) }}</dd>
         <dd class="note">{{ formatMoney(s.leftToBill) }} left to bill</dd>
       </div>
       <div>
-        <dt>Paid</dt>
+        <dt>Paid so far</dt>
         <dd>{{ formatMoney(s.paid) }}</dd>
-        <dd class="note">Before GST</dd>
+        <dd class="note">Before tax</dd>
       </div>
       <div>
-        <dt>Outstanding</dt>
+        <dt>Waiting to be paid</dt>
         <dd :class="{ due: s.outstanding > 0 }">{{ formatMoney(s.outstanding) }}</dd>
-        <dd class="note">Including GST</dd>
+        <dd class="note">Including tax</dd>
       </div>
       <div>
-        <dt>Work approved</dt>
+        <dt>Work finished</dt>
         <dd>{{ formatPercent(s.workApproved) }}</dd>
-        <dd class="note">Of the signed estimate</dd>
+        <dd class="note">Approved by you</dd>
       </div>
     </dl>
     <div
